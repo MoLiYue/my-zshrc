@@ -52,7 +52,7 @@ fi
 # Choose Plugin Manager:
 # Set ZSH_PLUGIN_MANAGER to "ZI" for Zi or "ZINIT" for Zinit.
 # ---------------------------
-ZSH_PLUGIN_MANAGER="ZI"  # Change to "ZINIT" to use Zinit
+ZSH_PLUGIN_MANAGER="ZINIT"  # Change to "ZINIT" to use Zinit
 
 if [[ "$ZSH_PLUGIN_MANAGER" == "ZI" ]]; then
   #############################
@@ -165,6 +165,20 @@ $PLUGIN_CMD snippet OMZP::npm
 #############################
 # Custom aliases and tools
 #############################
+# Load tmuxifier from TPM's XDG or legacy plugin directory.
+if ! command -v tmuxifier >/dev/null 2>&1; then
+  for tmuxifier_dir in "${TMUX_PLUGIN_MANAGER_PATH:-${XDG_CONFIG_HOME:-$HOME/.config}/tmux/plugins}/tmuxifier" "$HOME/.tmux/plugins/tmuxifier"; do
+    if [[ -x "$tmuxifier_dir/bin/tmuxifier" ]]; then
+      export PATH="$tmuxifier_dir/bin:$PATH"
+      break
+    fi
+  done
+  unset tmuxifier_dir
+fi
+if command -v tmuxifier >/dev/null 2>&1; then
+  eval "$(tmuxifier init -)"
+fi
+
 if [[ "$COMPANY_MACHINE" == "1" ]]; then
   alias sw='/app/epg/tools/bin/sw'
   export CONTAINER=podman
@@ -220,3 +234,13 @@ if command -v starship >/dev/null 2>&1; then
 else
   print -P "%F{red}starship not found, prompt will fall back to default zsh prompt.%f"
 fi
+
+# Load a few important annexes, without Turbo
+# (this is currently required for annexes)
+zinit light-mode for \
+    zdharma-continuum/zinit-annex-as-monitor \
+    zdharma-continuum/zinit-annex-bin-gem-node \
+    zdharma-continuum/zinit-annex-patch-dl \
+    zdharma-continuum/zinit-annex-rust
+
+### End of Zinit's installer chunk
